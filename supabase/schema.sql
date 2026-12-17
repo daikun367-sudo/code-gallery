@@ -527,6 +527,37 @@ begin
 end;
 $$;
 
+create function public.admin_user_labels()
+returns table (user_id uuid, label text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.require_teacher();
+  return query
+  select l.user_id, l.label from private.signup_labels l where l.label <> '';
+end;
+$$;
+
+create function public.admin_set_user_label(target_id uuid, new_label text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.require_teacher();
+  if new_label is null or char_length(new_label) > 50 then
+    raise exception 'invalid_label' using errcode = '22023';
+  end if;
+  insert into private.signup_labels (user_id, label)
+  values (target_id, btrim(new_label))
+  on conflict (user_id) do update set label = excluded.label;
+end;
+$$;
+
 create function public.admin_set_user_status(target_id uuid, new_status text)
 returns void
 language plpgsql
@@ -656,6 +687,8 @@ grant execute on function private.is_approved(), private.is_teacher(),
 
 revoke all on function
   public.admin_list_users(),
+  public.admin_user_labels(),
+  public.admin_set_user_label(uuid, text),
   public.admin_set_user_status(uuid, text),
   public.admin_set_user_role(uuid, text),
   public.admin_reset_password(uuid, text),
@@ -666,6 +699,8 @@ revoke all on function
 from public, anon;
 grant execute on function
   public.admin_list_users(),
+  public.admin_user_labels(),
+  public.admin_set_user_label(uuid, text),
   public.admin_set_user_status(uuid, text),
   public.admin_set_user_role(uuid, text),
   public.admin_reset_password(uuid, text),

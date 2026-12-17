@@ -1,6 +1,6 @@
 import { Settings as SettingsIcon } from 'lucide-react'
 import { Link, useParams } from 'react-router'
-import { Avatar, Empty, ErrorBox, Loading, MoreButton, TeacherBadge } from '../components/ui'
+import { Avatar, Empty, ErrorBox, Loading, MoreButton, NoteTag, TeacherBadge } from '../components/ui'
 import { WorkGrid } from '../components/WorkCard'
 import { getProfile, listWorks } from '../lib/api'
 import { useMe } from '../lib/auth'
@@ -27,6 +27,7 @@ export function UserPage() {
           <h1 className="flex flex-wrap items-center gap-2 text-2xl">
             {user.data.nickname}
             {user.data.role === 'teacher' && <TeacherBadge />}
+            <NoteTag userId={id} />
           </h1>
           {user.data.bio && <p className="mt-1 whitespace-pre-wrap">{user.data.bio}</p>}
         </div>

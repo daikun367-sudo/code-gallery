@@ -63,7 +63,7 @@ function WorkCard({ work, src }: { work: WorkSummary; src: string | undefined })
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1 text-sm">
           <span className="max-w-full min-w-0">
-            <AuthorLink author={work.author} size={24} />
+            <AuthorLink author={work.author} size={24} note={false} />
           </span>
           <span className="flex items-center gap-3 text-sub tabular-nums">
             <span className="flex items-center gap-1">

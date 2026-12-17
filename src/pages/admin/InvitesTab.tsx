@@ -66,9 +66,9 @@ export function InvitesTab() {
   return (
     <>
       <form onSubmit={submit} className="panel mb-6 grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-start">
-        <Field label="メモ" hint="だれに渡すコードか、先生だけに見えます。">
+        <Field label="名前メモ" hint="先生だけに見えます。1人に1コードずつ作ると、だれの作品かわかります。">
           {(ids) => (
-            <input {...ids} className="field" maxLength={50} placeholder="例：土曜クラス" value={label} onChange={(event) => setLabel(event.target.value)} />
+            <input {...ids} className="field" maxLength={50} placeholder="例：土曜クラス 田中さん" value={label} onChange={(event) => setLabel(event.target.value)} />
           )}
         </Field>
         <Field label="権限">

@@ -197,6 +197,10 @@ export const deleteInvite = (id: string) =>
   run(supabase.from('invites').delete().eq('id', id).select('id').single())
 
 export const listUsers = () => run<AdminUser[]>(supabase.rpc('admin_list_users'))
+export const listUserLabels = () =>
+  run<{ user_id: string; label: string }[]>(supabase.rpc('admin_user_labels'))
+export const setUserLabel = (id: string, label: string) =>
+  run(supabase.rpc('admin_set_user_label', { target_id: id, new_label: label }))
 export const setUserStatus = (id: string, status: 'approved' | 'suspended') =>
   run(supabase.rpc('admin_set_user_status', { target_id: id, new_status: status }))
 export const setUserRole = (id: string, role: Role) =>

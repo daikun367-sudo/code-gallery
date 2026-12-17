@@ -1,7 +1,8 @@
-import { LoaderCircle } from 'lucide-react'
+import { LoaderCircle, Lock } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { CATEGORIES } from '../lib/constants'
+import { useNotes } from '../lib/notes'
 import type { Author, Category } from '../lib/types'
 
 export function Loading({ label = '読みこみ中' }: { label?: string }) {
@@ -110,8 +111,18 @@ export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
   )
 }
 
-export function AuthorLink({ author, size = 28 }: { author: Author; size?: number }) {
-  return (
+export function NoteTag({ userId }: { userId: string }) {
+  const note = useNotes().notes[userId]
+  return note ? (
+    <span className="tag min-w-0 bg-amber-soft text-amber" title="先生だけに見えます">
+      <Lock size={13} className="shrink-0" aria-label="先生だけに見える名前メモ" />
+      <span className="truncate">{note}</span>
+    </span>
+  ) : null
+}
+
+export function AuthorLink({ author, size = 28, note = true }: { author: Author; size?: number; note?: boolean }) {
+  const link = (
     <Link
       to={`/users/${author.id}`}
       className="relative z-10 inline-flex min-w-0 items-center gap-2 font-bold hover:text-blue hover:underline"
@@ -120,6 +131,13 @@ export function AuthorLink({ author, size = 28 }: { author: Author; size?: numbe
       <span className="truncate">{author.nickname}</span>
       {author.role === 'teacher' && <TeacherBadge />}
     </Link>
+  )
+  if (!note) return link
+  return (
+    <span className="inline-flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      {link}
+      <NoteTag userId={author.id} />
+    </span>
   )
 }
 

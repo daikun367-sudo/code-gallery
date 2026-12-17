@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useFeedback } from '../../components/Feedback'
 import { Modal } from '../../components/Modal'
-import { Avatar, Empty, ErrorBox, Loading, TeacherBadge } from '../../components/ui'
-import { deleteUser, listUsers, resetPassword, setUserRole, setUserStatus } from '../../lib/api'
+import { Avatar, Empty, ErrorBox, Field, Loading, TeacherBadge } from '../../components/ui'
+import { deleteUser, listUsers, resetPassword, setUserLabel, setUserRole, setUserStatus } from '../../lib/api'
 import { useMe } from '../../lib/auth'
 import { formatBytes, formatDate } from '../../lib/format'
 import { useLoad } from '../../lib/hooks'
+import { useNotes } from '../../lib/notes'
 import type { AdminUser, Status } from '../../lib/types'
 
 const STATUS: Record<Status, { label: string; style: string }> = {
@@ -26,6 +27,8 @@ export function UsersTab({ onChange }: { onChange: () => void }) {
   const { data: users, error, reload } = useLoad(listUsers, [])
   const [filter, setFilter] = useState<Status | 'all'>('all')
   const [busy, setBusy] = useState(false)
+  const { reload: reloadNotes } = useNotes()
+  const [editing, setEditing] = useState<{ user: AdminUser; label: string } | null>(null)
   const [newPassword, setNewPassword] = useState<{ user: AdminUser; password: string } | null>(null)
 
   async function act(message: string, action: () => Promise<unknown>) {
@@ -39,6 +42,16 @@ export function UsersTab({ onChange }: { onChange: () => void }) {
       notifyError(cause)
     }
     setBusy(false)
+  }
+
+  async function saveLabel(event: FormEvent) {
+    event.preventDefault()
+    if (!editing) return
+    await act('名前メモを保存しました', async () => {
+      await setUserLabel(editing.user.id, editing.label.trim())
+      setEditing(null)
+      await reloadNotes()
+    })
   }
 
   async function suspend(user: AdminUser) {
@@ -127,12 +140,18 @@ export function UsersTab({ onChange }: { onChange: () => void }) {
                 <dt>ログインID</dt>
                 <dd className="font-mono">{user.login_id}</dd>
               </div>
-              {user.invite_label && (
-                <div>
-                  <dt>招待メモ</dt>
-                  <dd>{user.invite_label}</dd>
-                </div>
-              )}
+              <div>
+                <dt>名前メモ</dt>
+                <dd className="font-bold">{user.invite_label || 'なし'}</dd>
+                <button
+                  type="button"
+                  className="ml-2 font-bold text-blue underline"
+                  aria-label={`${user.nickname}さんの名前メモを編集`}
+                  onClick={() => setEditing({ user, label: user.invite_label })}
+                >
+                  編集
+                </button>
+              </div>
               <div>
                 <dt>登録日</dt>
                 <dd>{formatDate(user.created_at)}</dd>
@@ -200,6 +219,32 @@ export function UsersTab({ onChange }: { onChange: () => void }) {
           </li>
         ))}
       </ul>
+      {editing && (
+        <Modal title={`${editing.user.nickname}さんの名前メモ`} onClose={() => setEditing(null)}>
+          <form onSubmit={saveLabel} className="space-y-5">
+            <Field label="名前メモ" hint="先生だけに見えます。生徒には表示されません。" count={editing.label.length} max={50}>
+              {(ids) => (
+                <input
+                  {...ids}
+                  className="field"
+                  autoComplete="off"
+                  maxLength={50}
+                  value={editing.label}
+                  onChange={(event) => setEditing({ ...editing, label: event.target.value })}
+                />
+              )}
+            </Field>
+            <div className="flex justify-end gap-3">
+              <button type="button" className="btn-plain" onClick={() => setEditing(null)}>
+                やめる
+              </button>
+              <button type="submit" className="btn-primary" disabled={busy}>
+                保存する
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
       {newPassword && (
         <Modal title="新しいパスワード" onClose={() => setNewPassword(null)}>
           <p>{newPassword.user.nickname}さんに伝えてください。この画面を閉じると、もう表示できません。</p>
