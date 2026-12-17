@@ -94,8 +94,10 @@ export function CategoryTag({ category }: { category: Category }) {
   )
 }
 
-export function TeacherBadge() {
-  return <span className="tag shrink-0 bg-sun px-1.5 py-0 text-xs text-ink">先生</span>
+export function RoleBadge({ user }: { user: Pick<Author, 'role' | 'is_creator'> }) {
+  if (user.is_creator) return <span className="tag shrink-0 bg-ink px-1.5 py-0 text-xs text-white">製作者</span>
+  if (user.role === 'teacher') return <span className="tag shrink-0 bg-sun px-1.5 py-0 text-xs text-ink">先生</span>
+  return null
 }
 
 export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
@@ -129,7 +131,7 @@ export function AuthorLink({ author, size = 28, note = true }: { author: Author;
     >
       <Avatar name={author.nickname} size={size} />
       <span className="truncate">{author.nickname}</span>
-      {author.role === 'teacher' && <TeacherBadge />}
+      <RoleBadge user={author} />
     </Link>
   )
   if (!note) return link

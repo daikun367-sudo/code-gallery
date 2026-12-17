@@ -24,6 +24,7 @@ create table public.profiles (
   nickname text not null check (char_length(btrim(nickname)) between 1 and 20),
   bio text not null default '' check (char_length(bio) <= 300),
   role text not null default 'student' check (role in ('student', 'teacher')),
+  is_creator boolean not null default false,
   status text not null default 'pending' check (status in ('pending', 'approved', 'suspended')),
   created_at timestamptz not null default now()
 );
@@ -496,6 +497,7 @@ returns table (
   login_id text,
   nickname text,
   role text,
+  is_creator boolean,
   status text,
   invite_label text,
   created_at timestamptz,
@@ -511,7 +513,7 @@ as $$
 begin
   perform private.require_teacher();
   return query
-  select p.id, split_part(u.email, '@', 1), p.nickname, p.role, p.status,
+  select p.id, split_part(u.email, '@', 1), p.nickname, p.role, p.is_creator, p.status,
     coalesce(l.label, ''), p.created_at, u.last_sign_in_at,
     coalesce(w.work_count, 0), coalesce(w.image_bytes, 0)::bigint
   from public.profiles p

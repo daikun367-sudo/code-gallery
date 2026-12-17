@@ -21,8 +21,8 @@ type Result = { data: unknown; error: unknown }
 export type Page<T> = { items: T[]; hasMore: boolean }
 
 const SUMMARY =
-  'id,title,category,tools,image_path,like_count,comment_count,is_hidden,created_at,author:profiles!works_author_id_fkey(id,nickname,role)'
-const COMMENT = 'id,work_id,body,created_at,author:profiles!comments_author_id_fkey(id,nickname,role)'
+  'id,title,category,tools,image_path,like_count,comment_count,is_hidden,created_at,author:profiles!works_author_id_fkey(id,nickname,role,is_creator)'
+const COMMENT = 'id,work_id,body,created_at,author:profiles!comments_author_id_fkey(id,nickname,role,is_creator)'
 
 async function run<T>(query: PromiseLike<Result>) {
   const { data, error } = await query

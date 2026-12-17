@@ -8,11 +8,12 @@ export type Profile = {
   nickname: string
   bio: string
   role: Role
+  is_creator: boolean
   status: Status
   created_at: string
 }
 
-export type Author = Pick<Profile, 'id' | 'nickname' | 'role'>
+export type Author = Pick<Profile, 'id' | 'nickname' | 'role' | 'is_creator'>
 
 export type WorkSummary = {
   id: string
@@ -87,6 +88,7 @@ export type AdminUser = {
   login_id: string
   nickname: string
   role: Role
+  is_creator: boolean
   status: Status
   invite_label: string
   created_at: string

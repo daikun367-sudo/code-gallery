@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useFeedback } from '../../components/Feedback'
 import { Modal } from '../../components/Modal'
-import { Avatar, Empty, ErrorBox, Field, Loading, TeacherBadge } from '../../components/ui'
+import { Avatar, Empty, ErrorBox, Field, Loading, RoleBadge } from '../../components/ui'
 import { deleteUser, listUsers, resetPassword, setUserLabel, setUserRole, setUserStatus } from '../../lib/api'
 import { useMe } from '../../lib/auth'
 import { formatBytes, formatDate } from '../../lib/format'
@@ -132,7 +132,7 @@ export function UsersTab({ onChange }: { onChange: () => void }) {
               <Link to={`/users/${user.id}`} className="font-round text-lg font-extrabold hover:text-blue hover:underline">
                 {user.nickname}
               </Link>
-              {user.role === 'teacher' && <TeacherBadge />}
+              <RoleBadge user={user} />
               <span className={`tag ${STATUS[user.status].style}`}>{STATUS[user.status].label}</span>
             </div>
             <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm [&_dd]:inline [&_dt]:mr-1 [&_dt]:inline [&_dt]:text-sub">
