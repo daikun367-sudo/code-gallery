@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { ErrorBox, Loading } from './components/ui'
@@ -14,8 +13,7 @@ import { Waiting } from './pages/Waiting'
 import { WorkDetail } from './pages/WorkDetail'
 import { EditWork, NewWork } from './pages/WorkEditor'
 import { Works } from './pages/Works'
-
-const Admin = lazy(() => import('./pages/admin/Admin'))
+import { Admin } from './pages/admin/Admin'
 
 export function App() {
   const { state, profile, reload } = useAuth()
@@ -51,14 +49,7 @@ export function App() {
         <Route path="settings" element={<Settings />} />
         <Route path="signup" element={<Navigate to="/" replace />} />
         {profile!.role === 'teacher' && (
-          <Route
-            path="admin/:tab?"
-            element={
-              <Suspense fallback={<Loading />}>
-                <Admin />
-              </Suspense>
-            }
-          />
+          <Route path="admin/:tab?" element={<Admin />} />
         )}
         <Route path="*" element={<NotFound />} />
       </Route>

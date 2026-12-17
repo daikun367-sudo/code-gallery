@@ -5,19 +5,22 @@ import { HashRouter } from 'react-router'
 import { App } from './App'
 import { AuthProvider } from './lib/auth'
 import { NotesProvider } from './lib/notes'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { FeedbackProvider } from './components/Feedback'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <HashRouter>
-      <AuthProvider>
-        <NotesProvider>
-          <FeedbackProvider>
-            <App />
-          </FeedbackProvider>
-        </NotesProvider>
-      </AuthProvider>
-    </HashRouter>
+    <ErrorBoundary>
+      <HashRouter>
+        <AuthProvider>
+          <NotesProvider>
+            <FeedbackProvider>
+              <App />
+            </FeedbackProvider>
+          </NotesProvider>
+        </AuthProvider>
+      </HashRouter>
+    </ErrorBoundary>
   </StrictMode>,
 )

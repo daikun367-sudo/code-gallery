@@ -8,6 +8,7 @@ import { useMe } from '../lib/auth'
 import { CATEGORIES, CATEGORY_KEYS, DESCRIPTION_MAX, TITLE_MAX, TOOL_MAX, TOOL_SUGGESTIONS, TOOLS_MAX, URL_MAX } from '../lib/constants'
 import { toMessage } from '../lib/errors'
 import { normalizeUrl } from '../lib/format'
+import { compressImage } from '../lib/image'
 import { useLoad, useTitle } from '../lib/hooks'
 import { useSignedImages } from '../lib/signedImages'
 import type { Category, Work } from '../lib/types'
@@ -108,7 +109,6 @@ function Editor({ work }: { work?: Work }) {
     setCompressing(true)
     setError(null)
     try {
-      const { compressImage } = await import('../lib/image')
       setImage(await compressImage(file))
     } catch (cause) {
       setError(toMessage(cause))

@@ -24,7 +24,9 @@ async function encode(canvas: HTMLCanvasElement, quality: number) {
     canvas.toBlob(resolve, 'image/webp', quality / 100),
   )
   if (native?.type === 'image/webp') return native
-  const { default: encodeWebp } = await import('@jsquash/webp/encode')
+  const { default: encodeWebp } = await import('@jsquash/webp/encode').catch(() => {
+    throw new UserError('写真の変換機能を読みこめませんでした。ページを読みこみ直してから、もう一度お試しください。')
+  })
   const context = canvas.getContext('2d')!
   const buffer = await encodeWebp(context.getImageData(0, 0, canvas.width, canvas.height), { quality })
   return new Blob([buffer], { type: 'image/webp' })

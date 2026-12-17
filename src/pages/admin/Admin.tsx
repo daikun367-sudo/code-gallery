@@ -20,7 +20,7 @@ const TABS = [
   { key: 'usage', label: '使用容量', view: UsageTab },
 ]
 
-export default function Admin() {
+export function Admin() {
   useTitle('先生用の管理画面')
   const key = useParams().tab ?? 'users'
   const tab = TABS.find((item) => item.key === key)
